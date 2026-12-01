@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_topn_categories",
+  "source_file": "TopNCategories.sas",
+  "source_blob_sha": "577aaf03b24c35559cf4de2540c09363f5dc545c",
+  "source_commit": "0d130e74d08d42546def65d76b7e449cc4e7955c",
+  "notes": "Top-N report by category (PROC MEANS, SQL, SORT, DATA step, REPORT, GCHART). Only edit: %let data points at a small WORK.CARS_SAMPLE defined in autoexec.sas instead of SASHELP.CARS."
+}

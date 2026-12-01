@@ -1,0 +1,13 @@
+{
+  "_captured_at": "2026-12-01T06:20:00Z",
+  "_captured_run_id": "see-expected-dir",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Output dataset WORK.SUMMARY has 52 observations and 6 variables.",
+    "NOTE: PROC GCHART data=WORK.TOPN",
+    "NOTE: ODS plot written: ./ods_output/gchart_hbar.svg"
+  ],
+  "log_does_not_contain": ["ERROR:", "[JENNER-ERROR"],
+  "diagnostics": {"parse_warnings": [], "runtime_warnings": []}
+}
