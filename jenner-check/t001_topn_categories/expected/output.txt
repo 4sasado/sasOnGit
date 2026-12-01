@@ -1,0 +1,31 @@
+                                    Top Models by MPG_City for each region of Origin                                   1
+                                                                                   06:10 Tuesday, December 1, 2026
+
+                                                                       MPG_Ci
+                                          Origin       Rank  Model         ty
+                                          Asia            1  Prius         59
+                                                          2  Corolla       32
+                                                          3  Civic         30
+                                                          4  Sentra        29
+                                                          5  Accord        26
+                                                          6  Camry         24
+                                                          7  Altima        23
+                                                          8  Outback       22
+                                          Europe          1  Golf          29
+                                                          2  Beetle        25
+                                                          3  Jetta         24
+                                                          4  A4            22
+                                                          5  C230          22
+                                                          6  Passat        21
+                                                          7  325i          20
+                                                          8  S60           20
+                                          USA             1  Focus         26
+                                                          2  Malibu        24
+                                                          3  Ranger        22
+                                                          4  Escape        21
+                                                          5  Taurus        20
+                                                          6  Corvette      19
+                                                          7  Impala        19
+                                                          8  Mustang       18
+
+                        MEAN of MPG_City for ALL values of Model:   24.875 (      24 total rows)

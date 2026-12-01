@@ -1,0 +1,149 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* small stand-in for SASHELP.CARS so every Origin group is populated */
+4          data work.cars_sample;
+5            length Origin $6 Model $20;
+6            input Origin $ Model & MPG_City;
+7            datalines;
+32         ;
+33         run;
+NOTE: DATA WORK.CARS_SAMPLE
+
+NOTE: Processing inline DATALINES (24 lines)
+
+NOTE: The data set WORK.CARS_SAMPLE has 24 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+34
+35         /*************************************************/
+36         /* Copyright 2008-2010 SAS Institute Inc.        */
+37         /* Top N report for data across categories       */
+38         /* Use macro variables to customize the data     */
+39         /* source.                                       */
+40         /* DATA - SAS library.member for input data      */
+41         /* REPORT - column to report on                  */
+42         /* MEASURE - column to measure for the report    */
+43         /* MEASUREFORMAT - specify to preserve measure   */
+44         /*  format in the report (currency, for example) */
+45         /* STAT - SUM or MEAN                            */
+46         /* N - The "N" in Top N - how many to show       */
+47         /* CATEGORY - across which category?             */
+48         /*************************************************/
+49
+50         %put "soy gaby";
+51         %let data=WORK.CARS_SAMPLE;
+52         %let report=Model;
+53         %let measure=MPG_City;
+54         %let measureformat=%str(format=BEST6.);
+55         %let stat=MEAN;
+56         %let n=100; /*Testing aout this*/
+57         %let category=Origin;
+58         title "Top Models by MPG_City for each region of Origin";
+59         footnote;
+60
+61         /* summarize the data across a category and store */
+62         /* the output in an output data set */
+63         proc means data=&data &stat noprint;
+64         	var &measure;
+65         	class &category &report;
+66         	output out=summary &stat=&measure &category /levels;
+67         run;
+"soy gaby"
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.SUMMARY has 52 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+68
+69         /* store the value of the measure for ALL rows and
+70         /* the row count into a macro variable for use  */
+71         /* later in the report */
+72         proc sql noprint;
+73         select &measure,_FREQ_ into :overall,:numobs
+74         from summary where _TYPE_=0;
+75         select count(distinct &category) into :categorycount from summary;
+76         quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+77
+78         /* sort the results so that we get the TOP values */
+79         /* rising to the top of the data set */
+80         proc sort data=work.summary out=work.topn;
+81           where _type_>2;
+82           by &category descending &measure;
+83         run;
+NOTE: PROC SORT data=WORK.SUMMARY
+
+NOTE: There were 24 observations read from the data set WORK.SUMMARY.
+      WHERE _type_>2;
+NOTE: The data set WORK.TOPN has 24 observations and 6 variables.
+NOTE: PROC SORT statement used.
+84
+85         /* Pass through the data and output the first N */
+86         /* values for each category */
+87         data topn;
+88           length rank 8;
+89           label rank="Rank";
+90           set topn;
+91           by &category descending &measure;
+92           if first.&category then rank=0;
+93           rank+1;
+94           if rank le &n then output;
+95         run;
+NOTE: DATA WORK.TOPN
+
+
+NOTE: There were 24 observations read from the data set WORK.TOPN.
+NOTE: The data set WORK.TOPN has 24 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+96
+97         /* Create a report listing for the top values in each category */
+98         footnote2 "&stat of &measure for ALL values of &report: &overall (&numobs total rows)";
+99         proc report data=topn;
+100        	column &category rank &report &measure;
+101        	define &category /group;
+102        	define rank /display;
+103        	define &measure / analysis &measureformat;
+104        run;
+NOTE: PROC REPORT data=WORK.TOPN
+
+NOTE: Groups are not created because the usage of rank is DISPLAY. To avoid this note, change all GROUP variables to ORDER variables.
+
+NOTE: There were 24 observations read from the data set WORK.TOPN.
+NOTE: PROC REPORT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+105        quit;
+106
+107
+108        /* Create a simple bar graph for the data to show the rankings */
+109        /* and relative values */
+110        /* Calculate size of chart based on number of category values */
+111        goptions ypixels=%eval(250 * &categorycount) xpixels=500;
+NOTE: GOPTIONS XPIXELS=500.
+NOTE: GOPTIONS YPIXELS=750.
+112        proc gchart data=topn
+113        ;
+114        	hbar &report /
+115        		sumvar=&measure
+116        		group=&category
+117        		descending
+118        		nozero
+119        		clipref
+120        		frame
+121        		discrete
+122        		type=&stat
+123        		patternid=group
+124        ;
+125        run;
+126        quit;
+NOTE: PROC GCHART data=WORK.TOPN
+
+NOTE: ODS plot written: ./ods_output/gchart_hbar.svg
+127
